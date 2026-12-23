@@ -1,0 +1,21 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Microsoft Word / WPS temporary lock files
+~$*.docx
+~$*.doc
+*.tmp
+
+# Test & preview build outputs
+tests/output/
+preview_pngs/
+*_verify.pdf
+
+# OS files
+.DS_Store
+Thumbs.db
