@@ -1,5 +1,6 @@
 # manuscript-format-skill
 
+[![CI](https://github.com/Redemrtion/manuscript-format-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/Redemrtion/manuscript-format-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-black.svg)](https://www.python.org/)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor%20%7C%20Codex-black.svg)](./SKILL.md)
@@ -78,14 +79,18 @@ pip install -r requirements.txt
 pip install pywin32
 ```
 
-### 2. 安装为 Agent Skill
+### 2. 一键安装为 Agent Skill
 
-将本仓库（或包含 `SKILL.md`、`references/`、`resources/`、`scripts/` 的目录）放置到对应工具的 Skills 目录即可自动识别：
+```bash
+# Google Antigravity（全局生效，Linux / macOS）
+git clone https://github.com/Redemrtion/manuscript-format-skill.git ~/.gemini/config/skills/manuscript-format-skill
 
-- **Google Antigravity**：
-  - 全局生效：`~/.gemini/config/skills/manuscript-format-skill/`（Windows: `C:\Users\<用户名>\.gemini\config\skills\manuscript-format-skill\`）
-  - 单项目生效：`<项目根目录>/.agent/skills/manuscript-format-skill/`
-- **Claude Code / Cursor / Codex**：放置于各自对应的 `skills/manuscript-format-skill/` 目录即可。
+# Google Antigravity（全局生效，Windows PowerShell）
+git clone https://github.com/Redemrtion/manuscript-format-skill.git "$env:USERPROFILE\.gemini\config\skills\manuscript-format-skill"
+```
+
+- **单项目生效（Antigravity）**：克隆到 `<项目根目录>/.agent/skills/manuscript-format-skill/`
+- **Claude Code / Cursor / Codex**：克隆到对应工具的 `skills/manuscript-format-skill/` 目录即可自动识别。
 
 ---
 

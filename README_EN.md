@@ -1,5 +1,6 @@
 # manuscript-format-skill
 
+[![CI](https://github.com/Redemrtion/manuscript-format-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/Redemrtion/manuscript-format-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-black.svg)](https://www.python.org/)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor%20%7C%20Codex-black.svg)](./SKILL.md)
@@ -41,8 +42,17 @@ pip install pywin32
 ```
 
 Install as a global Agent Skill:
-- **Antigravity**: Copy this directory to `~/.gemini/config/skills/manuscript-format-skill/` (or `<workspace>/.agent/skills/manuscript-format-skill/`).
-- **Claude Code / Cursor / Codex**: Place under your agent's `skills/manuscript-format-skill/` directory.
+
+```bash
+# Google Antigravity (Linux / macOS)
+git clone https://github.com/Redemrtion/manuscript-format-skill.git ~/.gemini/config/skills/manuscript-format-skill
+
+# Google Antigravity (Windows PowerShell)
+git clone https://github.com/Redemrtion/manuscript-format-skill.git "$env:USERPROFILE\.gemini\config\skills\manuscript-format-skill"
+```
+
+- **Workspace-only (Antigravity)**: Clone to `<workspace>/.agent/skills/manuscript-format-skill/`.
+- **Claude Code / Cursor / Codex**: Clone under your agent's `skills/manuscript-format-skill/` directory.
 
 ---
 
