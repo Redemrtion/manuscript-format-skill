@@ -1,154 +1,222 @@
+<div align="center">
+
 # manuscript-format-skill
+
+**Zero-Flashiness Bilingual (ZH ↔ EN) Word (`.docx`) Formatting Skill & Toolchain for Papers, Theses, and Reports**
 
 [![CI](https://github.com/Redemrtion/manuscript-format-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/Redemrtion/manuscript-format-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-black.svg)](https://www.python.org/)
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-Antigravity%20%7C%20Claude%20Code%20%7C%20Cursor%20%7C%20Codex-black.svg)](./SKILL.md)
 
-[English Documentation](./README_EN.md) | [完整中英文排版规范](./references/spec_zh_en.md) | [Skill 定义文件](./SKILL.md)
+**English** | **[简体中文](./README_CN.md)**
 
-**`manuscript-format-skill`** 是一套面向 AI Agent（Antigravity / Claude Code / Cursor / Codex）与 Python CLI 的**中英文论文与报告 Word（`.docx`）标准化排版 Skill 与工具链**。
+[Visual Showcase](#-before-vs-after) · [Quick Install](#-installation) · [Prompt Recipes](#-prompt-recipes-for-ai-agents) · [Optional Thesis Modules](#-opt-in-thesis--long-report-modules) · [Full Bilingual Spec](./references/spec_zh_en.md)
 
-它彻底解决 AI 生成 Word 文档常见的痛点：**花哨配色与底纹、行距段距错乱、普通文本斜体冒充公式符号、独立公式分式被压扁、三线表行高不一、中文换章顶距飘移、自动目录混入黑体、中英文排版无法互转**。
-
----
-
-## 核心特性
-
-- **零花哨克制风格**：全局黑白灰学术排版，禁止彩色标题、底纹文本框、表格底纹与数据表竖线，开箱即符合正式论文/技术报告投稿与提交标准。
-- **100% 原生 OMML 公式与符号统一**：正文行内变量、符号表、表头变量与独立公式全部采用原生 Office Math（`Cambria Math`，中文 `12 pt` / 英文 `10.5 pt`），大写希腊算符（如 $\mathrm{\Delta} p$、$\mathrm{\Delta} T_{\max}$）正体、变量斜体、化学式（$\text{CO}_2$、$\text{H}_2\text{O}$、$\text{LiFePO}_4$）纯正体下标，独立公式分式保持完整显示字号不压缩。
-- **统一 `0.55 cm` 三线表与双语题注**：中英文数据表统一单行行高 **`0.55 cm`（`15.6 pt`）**，中文配双语图题/表题，英文配标准单行题注，全部采用 Word 原生 `SEQ` 编号域与书签。
-- **原生动态交叉引用与双线页眉**：图表与章节引用采用可点击 `REF` / `HYPERLINK` 域（中文纯黑无下划线、英文标准蓝 `#0070C0` 无下划线，公式引用保持纯黑无链接）；中文页眉采用固定宽度双底线表 + `STYLEREF 1` 自动章名，杜绝 WPS/Word 制表位溢出与一级标题顶距偏移。
-- **中英文双向格式互转（`ZH ↔ EN`）**：中英文共享 19 个语义样式（`Acad*` + `Heading 1–4`），支持一键重构页边距、分节符、页眉页脚、符号表/三线表、OMML 字号（`12 pt ↔ 10.5 pt`）与引用颜色（`#000000 ↔ #0070C0`）。
-- **9 项按需启用的可选扩展模块**：默认模板保持精简，使用者提出需求时可按需自由组合加入：**目录（纯宋体规范）、中文封面、英文封面、学位论文原创性声明及使用授权书页、插图索引、表格索引、附录、致谢、学术论文和科研成果目录**。
-- **自动化 XML + 版面质检门禁（`verify_docx.py`）**：自动拦截花哨色值、表格底纹、普通文本斜体变量、页边距偏差、表内行高不符、标题运行级黑体泄漏至目录、一级标题顶距不一致等问题，并支持刷新域与导出高清逐页 PNG 供视觉复核。
+</div>
 
 ---
 
-## 效果对比
+> **Personal-Use Share**: This project started as a personal-use Agent Skill built to stop fighting flashy, broken Word formatting in my own Chinese & English paper and report writing workflow. I cleaned up and anonymized all templates and open-sourced it here for anyone running into the same `.docx` headaches—feel free to use it as-is, fork it, or tweak the style parameters to match your own journal or university template!
 
-### 1. 花哨乱稿一键清洗 → 标准中文/英文规范报告
+---
 
-| 改造前（典型花哨乱稿） | 改造后（经 `manuscript-format-skill` 规范重排） |
+## Why `manuscript-format-skill`?
+
+AI assistants write great technical drafts, yet their `.docx` outputs almost always need hours of manual Word cleanup. `manuscript-format-skill` replaces ad-hoc Word generation with a deterministic OOXML builder, a lossless `ZH ↔ EN` converter, and an automated XML + layout verification gate:
+
+| Common Pain Point in AI-Generated Word Files | Enforced by `manuscript-format-skill` |
+| :--- | :--- |
+| Garish blue headings, shaded callout boxes, zebra-striped grids | **Strict zero-flashiness styling**: pure B&W typography, zero cell shading, zero vertical rules in data tables |
+| Fake plain-text italic variables (`Q_in`, `T_max`) mismatched with equations | **100% native OMML (`Cambria Math`)** across body text, symbol tables, table headers, and display equations (`0` plain-text italic runs); upright chemical subscripts ($\text{CO}_2$, $\text{H}_2\text{O}$, $\text{LiFePO}_4$) and upright uppercase Greek operators ($\mathrm{\Delta} p$, $\mathrm{\Delta} T_{\max}$) |
+| Vertically squashed fractions in display equations | Native `<m:oMathPara><m:eqArr>` + `smallFrac="0"` + right-aligned `(1)` / `(2.1)` numbering |
+| Drifting table row heights across Word & WPS | `<w:adjustLineHeightInTable/>` + `compatibilityMode="15"` locking both ZH & EN three-line data tables to exact **`0.55 cm` (`15.6 pt`)** single-line rows |
+| Bold `SimHei` fonts leaking into auto-generated Chinese TOCs & figure/table lists | Style-inherited heading/caption runs (zero direct `<w:rPr>` overrides) guaranteeing **100% pure `SimSun 12 pt`** in TOC, List of Figures, and List of Tables |
+| Inconsistent top spacing on new Chinese chapters & broken running headers | Section-based `WD_SECTION.NEW_PAGE` breaks (exact `139.37 pt` Heading 1 baseline) + fixed-width double-line header table with live `{ STYLEREF 1 }` |
+| Starting over when switching between Chinese & English formats | **19 shared canonical `Acad*` styles** enabling one-command **`ZH ↔ EN`** format conversion (margins, sections, headers, tables, OMML `12 pt ↔ 10.5 pt`, cross-ref `#000000 ↔ #0070C0`) |
+
+---
+
+## Before vs. After
+
+### 1. Rescuing Flashy / Messy Drafts into Publication-Grade `.docx`
+
+| Messy Draft (Before) | Standardized Output (After `manuscript-format-skill`) |
 | :---: | :---: |
-| ![中文乱稿改造前](./docs/assets/before_messy_zh.png) | ![中文规范成稿改造后](./docs/assets/after_clean_zh.png) |
-| ![英文乱稿改造前](./docs/assets/before_messy_en.png) | ![英文规范成稿改造后](./docs/assets/after_clean_en.png) |
+| ![Messy EN Draft](./docs/assets/before_messy_en.png) | ![Clean EN Output](./docs/assets/after_clean_en.png) |
+| ![Messy ZH Draft](./docs/assets/before_messy_zh.png) | ![Clean ZH Output](./docs/assets/after_clean_zh.png) |
 
-### 2. 按需启用可选模块（自动目录 / 图表索引 / 封面 / 声明 / 附录 / 成果目录）
+### 2. Opt-In Chinese Thesis Auto-TOC (Zero `SimHei` Leak, Exact `SimSun 12 pt`)
 
 <p align="center">
-  <img src="./docs/assets/optional_toc_zh.png" alt="纯宋体规范自动目录效果" width="460"/>
+  <img src="./docs/assets/optional_toc_zh.png" alt="Standardized Chinese Auto-TOC" width="440"/>
 </p>
 
 ---
 
-## 目录结构
+## Workflow Architecture
 
-```text
-manuscript-format-skill/
-├── SKILL.md                          # Agent Skill 主清单（触发说明与工作流）
-├── README.md                         # 中文说明文档
-├── README_EN.md                      # English README
-├── LICENSE                           # MIT License
-├── requirements.txt                  # Python 依赖清单
-├── references/
-│   └── spec_zh_en.md                 # 完整中英文对照 Word 排版规范（含 9 项可选模块）
-├── resources/
-│   ├── 论文报告模板_中文版.docx        # 脱敏自说明中文标准模板
-│   └── 论文报告模板_英文版.docx        # 脱敏自说明英文标准模板
-├── scripts/
-│   ├── paper_docx_builder.py         # 核心生成器（支持 zh / zh-thesis / en 与 9 项可选模块）
-│   ├── convert_zh_en.py              # 中英文双向格式互转脚本
-│   └── verify_docx.py                # XML + WPS/PDF 自动核验与截图导出脚本
-├── docs/
-│   └── assets/                       # README 展示对比图
-└── tests/
-    ├── README.md                     # 5 大类测试说明
-    └── run_all_tests.py              # 覆盖 ①–⑤ 全部 5 类场景的端到端测试脚本
+```mermaid
+flowchart LR
+    A["Topic / Outline / Messy .docx"] --> B["paper_docx_builder.py<br/>(zh / zh-thesis / en)"]
+    A2["Existing ZH or EN .docx"] --> C["convert_zh_en.py<br/>(ZH ↔ EN Format Engine)"]
+    B --> D["verify_docx.py<br/>XML + Field + Layout Gate"]
+    C --> D
+    D --> E["Submission-Ready .docx<br/>(0 Issues + PNG Previews)"]
 ```
 
 ---
 
-## 安装与接入
+## Supported AI Clients & Platforms
 
-### 1. 安装 Python 依赖
+| Client / Environment | Installation Path | Auto-Discovery |
+| :--- | :--- | :---: |
+| **Google Antigravity** (Global) | `~/.gemini/config/skills/manuscript-format-skill/` | Yes (`SKILL.md`) |
+| **Google Antigravity** (Workspace) | `<project>/.agent/skills/manuscript-format-skill/` | Yes (`SKILL.md`) |
+| **Claude Code** | `~/.claude/skills/manuscript-format-skill/` (or `<project>/.claude/skills/`) | Yes (`SKILL.md`) |
+| **Cursor / Codex / OpenClaw** | Place in the agent's configured `skills/manuscript-format-skill/` folder | Yes (`SKILL.md`) |
+| **Standalone Python CLI** | Run scripts directly from any local clone (Windows / macOS / Linux) | CLI |
+
+---
+
+## Installation
+
+### 1. Clone into Your Agent Skills Directory
 
 ```bash
+# Google Antigravity (Linux / macOS)
+git clone https://github.com/Redemrtion/manuscript-format-skill.git ~/.gemini/config/skills/manuscript-format-skill
+
+# Google Antigravity (Windows PowerShell)
+git clone https://github.com/Redemrtion/manuscript-format-skill.git "$env:USERPROFILE\.gemini\config\skills\manuscript-format-skill"
+
+# Claude Code (Linux / macOS)
+git clone https://github.com/Redemrtion/manuscript-format-skill.git ~/.claude/skills/manuscript-format-skill
+```
+
+### 2. Install Python Dependencies
+
+```bash
+cd manuscript-format-skill
 pip install -r requirements.txt
-# Windows 如需自动调用 WPS/Word COM 刷新域并导出 PDF/PNG，额外安装：
+
+# Optional (Windows only, for automatic WPS/Word COM field refresh & PDF/PNG layout checks):
 pip install pywin32
 ```
 
-### 2. 一键安装为 Agent Skill
+---
 
-```bash
-# Google Antigravity（全局生效，Linux / macOS）
-git clone https://github.com/Redemrtion/manuscript-format-skill.git ~/.gemini/config/skills/manuscript-format-skill
+## Prompt Recipes for AI Agents
 
-# Google Antigravity（全局生效，Windows PowerShell）
-git clone https://github.com/Redemrtion/manuscript-format-skill.git "$env:USERPROFILE\.gemini\config\skills\manuscript-format-skill"
-```
+Once installed, simply talk to your AI coding assistant in natural language—it loads [SKILL.md](./SKILL.md) automatically:
 
-- **单项目生效（Antigravity）**：克隆到 `<项目根目录>/.agent/skills/manuscript-format-skill/`
-- **Claude Code / Cursor / Codex**：克隆到对应工具的 `skills/manuscript-format-skill/` 目录即可自动识别。
+- **1. Draft from scratch (ZH or EN)**
+  > *"Using `manuscript-format-skill`, generate a standardized English (or Chinese) technical report on `[topic]` in Word (`.docx`) with native OMML equations, a three-line data table, clickable cross-references, and references."*
+- **2. Rescue & reformat a messy existing Word draft**
+  > *"Reformat `draft.docx` using `manuscript-format-skill`: strip all blue headings, shaded callouts, and grid borders; convert all variables to native OMML; rebuild data tables as `0.55 cm` three-line tables; and verify with `verify_docx.py`."*
+- **3. Chinese → English conversion (format-only or full translation)**
+  > *"Translate `report_zh.docx` into idiomatic academic English and convert its formatting to the English specification using `manuscript-format-skill`."*
+- **4. English → Chinese conversion (format-only or full translation)**
+  > *"Convert `paper_en.docx` to the Chinese report specification with double-line running headers (`论文/报告`) and `12 pt` OMML math."*
+- **5. Add opt-in thesis modules on demand**
+  > *"Generate a Chinese thesis draft using `manuscript-format-skill`, additionally enabling Chinese/English covers, originality declaration & authorization page, auto-TOC, List of Figures, List of Tables, Appendix A, Acknowledgements, and Publications list, with custom left header `XX University PhD Dissertation`."*
 
 ---
 
-## 快速使用
+## Opt-In Thesis & Long-Report Modules
 
-### 场景示例（向 AI Agent 直接下达自然语言指令）
+Default `zh` and `en` templates stay deliberately concise (Title + Abstracts + Symbols + Chapters + References). When needed, enable any combination of **9 optional modules** via JSON keys (all anonymized and customizable):
 
-- **① 从零生成**：“请按中文/英文论文报告规范，以《xxx》为题从零生成一份标准 Word 报告，包含三线表、公式与参考文献。”
-- **② 已有乱稿整理**：“帮我把这份格式很花哨的中文/英文 Word 草稿按规范彻底重排，去掉底纹和彩色标题，统一原生公式符号与三线表。”
-- **③ 中文转英文**：“把这份中文 Word 转换成英文版格式（或先翻译成地道学术英文再按英文版规范排版）。”
-- **④ 英文转中文**：“把这份英文论文转成中文版格式（或翻译后按中文版规范排版）。”
-- **⑤ 按需添加扩展模块**：“在中文规范基础上，额外加入中英文封面、原创性声明与使用授权书、自动目录、插图索引、表格索引、附录 A、致谢和学术论文与科研成果目录，页眉左侧改为‘XX 大学博士学位论文’。”
+<details>
+<summary><strong>Click to expand all 9 optional modules & JSON keys</strong></summary>
 
-### 命令行直接调用
+| # | Module | JSON Key | Layout & Typography Rule |
+| :-: | :--- | :--- | :--- |
+| 1 | **Chinese Cover** | `cover_zh` | Headerless/footerless; `18 pt SimSun` banner, `22 pt Bold SimSun` title, `14 pt SimHei` labels + `14 pt SimSun/TNR` values, `14 pt Bold` date, optional logo |
+| 2 | **English Cover** | `cover_en` | Headerless/footerless; `14 pt Bold` degree header, `18 pt Bold` title, `16 pt` Author/Supervisor & institution block |
+| 3 | **Declaration & Authorization** | `declaration` | Headerless/footerless single page; `16 pt Bold SimHei` titles, `12 pt SimSun` (`24 pt` line spacing) text & confidentiality checkboxes, `14 pt` signature blocks |
+| 4 | **Auto Table of Contents** | `include_toc` | Roman-numbered section; `TOC \o "1-3" \h \z \u` in pure `SimSun + TNR 12 pt` (`TOC 1` bold `before 6 pt`, `TOC 2/3` regular `2/4-char` indent) |
+| 5 | **List of Figures** | `list_of_figures` | Auto-collects `AcadFigCaption` via `TOC \h \z \t "AcadFigCaption,4"` (non-bold `SimSun 12 pt`, `before 6 pt`) |
+| 6 | **List of Tables** | `list_of_tables` | Auto-collects `AcadTblCaption` via `TOC \h \z \t "AcadTblCaption,5"` (non-bold `SimSun 12 pt`, `before 6 pt`) |
+| 7 | **Appendices** | `appendices` | Post-reference sections (`附录 A ...` `Heading 1`, `A.1` `Heading 2`), full support for text, equations, figures, and tables |
+| 8 | **Acknowledgements** | `acknowledge` | Post-appendix section (`致　谢` `Heading 1` + `AcadBody`); in EN mode placed before page break + `Reference` |
+| 9 | **Publications & Achievements** | `achievements` | Final section (`Heading 1` + `12 pt Bold SimHei` category sub-labels + continuously numbered `AcadReference` entries) |
+
+</details>
+
+---
+
+## Standalone CLI & Automated Verification
 
 ```bash
-# 查看完整 JSON 输入 Schema（含 9 项可选模块说明）
+# Print full JSON input schema (including all 9 opt-in modules)
 python scripts/paper_docx_builder.py --schema
 
-# 从 JSON 生成中文 / 英文标准 Word
-python scripts/paper_docx_builder.py --mode zh --input spec_zh.json --output out_zh.docx
-python scripts/paper_docx_builder.py --mode en --input spec_en.json --output out_en.docx
+# Generate Chinese / English / Full Thesis .docx
+python scripts/paper_docx_builder.py --mode zh --input spec_zh.json --output report_zh.docx
+python scripts/paper_docx_builder.py --mode en --input spec_en.json --output report_en.docx
+python scripts/paper_docx_builder.py --mode zh-thesis --header-left "Custom Header" --input thesis.json --output thesis.docx
 
-# 启用扩展模块与自定义页眉（如学位论文 / 长报告）
-python scripts/paper_docx_builder.py --mode zh-thesis --header-left "自定义页眉" --input thesis.json --output thesis.docx
+# Bidirectional ZH <-> EN format conversion
+python scripts/convert_zh_en.py --input report_zh.docx --output report_en.docx --to en
+python scripts/convert_zh_en.py --input report_en.docx --output report_zh.docx --to zh --header-left "论文/报告"
 
-# 中英文双向格式互转
-python scripts/convert_zh_en.py --input out_zh.docx --output out_zh_to_en.docx --to en
-python scripts/convert_zh_en.py --input out_en.docx --output out_en_to_zh.docx --to zh --header-left "论文/报告"
+# Mandatory verification gate (Windows + WPS COM refreshes fields & exports 150 DPI PNGs)
+python scripts/verify_docx.py --input report_zh.docx --mode zh --update-fields --render-dir ./previews
+# Cross-platform XML-only audit (Linux / macOS / CI)
+python scripts/verify_docx.py --input report_zh.docx --mode zh --skip-wps
 
-# 自动化格式质检（Windows 带 WPS 刷新域并导出 PNG）
-python scripts/verify_docx.py --input out_zh.docx --mode zh --update-fields --render-dir ./previews
-# 跨平台纯 XML 质检（无需 WPS/Word）
-python scripts/verify_docx.py --input out_zh.docx --mode zh --skip-wps
+# Run the built-in 5-category end-to-end test suite
+python tests/run_all_tests.py            # Full (Windows + WPS)
+python tests/run_all_tests.py --skip-wps # Cross-platform XML-only
 ```
 
 ---
 
-## 5 大类端到端自动化测试
+## Repository Structure
 
-内置 [tests/run_all_tests.py](./tests/run_all_tests.py) 覆盖全部 5 类真实场景：
+<details>
+<summary><strong>Click to view directory tree</strong></summary>
 
-1. **① 从零生成**：中文版 & 英文版从零构建；
-2. **② 乱稿整理**：中文花哨乱稿清洗 + 英文花哨乱稿清洗（自动检出原稿全部违规项，输出 `0 issues`）；
-3. **③ 中文转英文**：纯格式转换 + 完整双语翻译投稿版；
-4. **④ 英文转中文**：纯格式转换 + 完整双语翻译中文版；
-5. **⑤ 可选扩展模块全集**：一次性组合测试全部 9 项可选模块（中英文封面、原创性声明及使用授权书、自动目录、插图索引、表格索引、附录、致谢、学术论文和科研成果目录）。
-
-```bash
-# 完整运行（Windows + WPS 环境自动刷新所有目录/索引/交叉引用域并核验版面）
-python tests/run_all_tests.py
-
-# Linux / macOS 或无 WPS 环境（运行全部构建、转换与 XML 质检）
-python tests/run_all_tests.py --skip-wps
+```text
+manuscript-format-skill/
+├── SKILL.md                          # Agent Skill manifest (triggers, rules, workflows)
+├── README.md                         # English README (default GitHub landing page)
+├── README_CN.md                      # 简体中文说明文档
+├── LICENSE                           # MIT License
+├── requirements.txt                  # Python dependencies
+├── .github/workflows/ci.yml          # GitHub Actions CI (template audit + 5-category E2E tests)
+├── references/
+│   └── spec_zh_en.md                 # Full bilingual ZH/EN formatting specification
+├── resources/
+│   ├── 论文报告模板_中文版.docx        # Anonymized self-documenting Chinese template
+│   └── 论文报告模板_英文版.docx        # Anonymized self-documenting English template
+├── scripts/
+│   ├── paper_docx_builder.py         # Core OOXML builder (zh / zh-thesis / en + 9 opt-in modules)
+│   ├── convert_zh_en.py              # Bidirectional ZH <-> EN format converter
+│   └── verify_docx.py                # Automated XML + WPS/PDF layout verifier
+├── docs/assets/                      # Before/after & TOC preview screenshots
+└── tests/
+    ├── README.md                     # Test suite guide
+    └── run_all_tests.py              # Self-contained 5-category E2E test runner
 ```
+
+</details>
+
+---
+
+## Customization & FAQ
+
+- **How do I adapt margins, fonts, or header text for my own university/journal?**
+  - Change the Chinese left running header anytime via `--header-left "Your Header"`.
+  - To adjust margins, heading sizes, or line spacing permanently, edit `apply_page_setup()` and `register_canonical_styles()` in [scripts/paper_docx_builder.py](./scripts/paper_docx_builder.py) (both builder and `ZH ↔ EN` converter share these functions automatically), and update the expected margin constants in [scripts/verify_docx.py](./scripts/verify_docx.py).
+- **Does it work on macOS / Linux without Microsoft Word or WPS?**
+  - Yes! Document generation (`paper_docx_builder.py`), bidirectional conversion (`convert_zh_en.py --no-wps-update`), and full OOXML auditing (`verify_docx.py --skip-wps`) are 100% pure Python and tested in Ubuntu CI. Just press `Ctrl+A` then `F9` once when opening the generated `.docx` in Word/WPS to update dynamic page numbers and TOC fields.
+- **Can I contribute or adapt this for other journal formats?**
+  - Absolutely—since this started as a personal-use skill, issues, PRs, and custom style presets are very welcome!
 
 ---
 
 ## License
 
-MIT License — 详见 [LICENSE](./LICENSE)。
+Released under the [MIT License](./LICENSE).
