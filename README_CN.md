@@ -81,11 +81,11 @@ python scripts/verify_docx.py --input report_zh.docx --mode zh --skip-wps   # ma
 
 <img src="./docs/assets/compare_en_before_after.png" alt="英文花哨乱稿改造前与期刊级英文双页成稿对比" width="100%" />
 
-### 3. 中英文双向格式一键互转（`ZH ↔ EN`）
+### 3. 中英文全文翻译与格式同步双向转换（`ZH ↔ EN`）
 
-中英文共享 **19 个统一语义样式**，`convert_zh_en.py` 可双向无损重构页边距、分节符、页眉页脚、符号表/三线表、OMML 公式字号（`12 pt ↔ 10.5 pt`）与交叉引用色值（`#000000 ↔ #0070C0`），完整保留全部图片、公式、书签与动态域。
+同一篇论文在**中英文两套完整规范**下的同步对照：正文、图表坐标标签、双语/单语题注、表头变量、页边距、页眉页脚、OMML 公式字号（`12 pt ↔ 10.5 pt`）与交叉引用色值（`#000000 ↔ #0070C0`）全部同步对齐。*（配合 AI Agent 可一键完成“翻译 + 格式重构”，也可通过 `convert_zh_en.py` 单独执行纯格式互转。）*
 
-<img src="./docs/assets/compare_zh_en_bidirectional.png" alt="中英文双向格式互转实测对比" width="100%" />
+<img src="./docs/assets/compare_zh_en_bilingual.png" alt="同一篇论文中文标准版与英文投稿版（语言与格式同步转换）对比" width="100%" />
 
 ### 4. 按需启用的 9 项学位论文 / 长报告扩展模块全景
 

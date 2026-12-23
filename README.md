@@ -81,11 +81,11 @@ Transforms flashy Calibri/blue drafts into submission-ready manuscripts: A4 (`2.
 
 <img src="./docs/assets/compare_en_before_after.png" alt="English messy draft before vs standardized 2-page spread after" width="100%" />
 
-### 3. Lossless Bidirectional Format Conversion (`ZH ↔ EN`)
+### 3. Full Bilingual Translation + Format Conversion (`ZH ↔ EN`)
 
-Because both templates share **19 canonical semantic styles**, `convert_zh_en.py` converts margins, section breaks, running headers, symbol tables, three-line tables, OMML font sizes (`12 pt ↔ 10.5 pt`), and cross-reference colors (`#000000 ↔ #0070C0`) in either direction without losing a single equation, bookmark, or image.
+Side-by-side comparison of **the exact same manuscript** converted in both **language and layout** between the Chinese and English specifications: body text, figure axis labels, captions, table headers, margins, running headers, OMML math font sizes (`12 pt ↔ 10.5 pt`), and cross-reference colors (`#000000 ↔ #0070C0`) align cleanly across both editions. *(Supports end-to-end translation + formatting via AI Agent, as well as standalone format-only conversion via `convert_zh_en.py`.)*
 
-<img src="./docs/assets/compare_zh_en_bidirectional.png" alt="Bidirectional ZH to EN and EN to ZH format conversion comparison" width="100%" />
+<img src="./docs/assets/compare_zh_en_bilingual.png" alt="Same manuscript in Chinese standard edition vs English journal edition (both language and format converted)" width="100%" />
 
 ### 4. Opt-In Thesis & Long-Report Modules Gallery (All 9 Modules)
 
